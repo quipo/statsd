@@ -346,7 +346,7 @@ func (c *StatsdClient) SendEvents(events map[string]event.Event) error {
 }
 
 func checkCount(c int64) error {
-	if c <= 0 {
+	if c < 0 {
 		return ErrInvalidCount
 	}
 

@@ -820,3 +820,19 @@ func getFreePort() int {
 	defer l.Close()
 	return l.Addr().(*net.TCPAddr).Port
 }
+
+func TestCounterCounts(t *testing.T) {
+	conn := &MockNetConn{}
+	client := &StatsdClient{conn: conn}
+	for _, update := range []func(string, int64) error{client.Incr, client.Decr} {
+		if err := update("events", 0); err != nil {
+			t.Errorf("zero count: %v", err)
+		}
+		if err := update("events", -1); err != ErrInvalidCount {
+			t.Errorf("negative count: got %v, want %v", err, ErrInvalidCount)
+		}
+	}
+	if got, want := conn.buf.String(), "events:0|c\nevents:0|c\n"; got != want {
+		t.Errorf("metrics: got %q, want %q", got, want)
+	}
+}
